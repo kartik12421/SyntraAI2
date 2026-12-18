@@ -1,0 +1,15 @@
+import mongoose from "mongoose";
+
+const connectDb = async () => {
+  try {
+    await mongoose.connect(
+      process.env.AUTH_MONGODB_URI || process.env.MONGODB_URI,
+    );
+    console.log("db connected: auth");
+  } catch (error) {
+    console.error(`db connection failed: ${error.message}`);
+    process.exit(1);
+  }
+};
+
+export default connectDb;
