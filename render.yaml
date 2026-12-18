@@ -35,10 +35,10 @@ services:
         sync: false
       - key: TAVILY_API_KEY
         sync: false
-      - key: QDRANT_URL
+      - key: PINECONE_API_KEY
         sync: false
-      - key: QDRANT_API_KEY
-        sync: false
+      - key: PINECONE_INDEX_NAME
+        value: syntraai-pdf-rag
       - key: RAZORPAY_API_KEY
         sync: false
       - key: RAZORPAY_API_SECRET

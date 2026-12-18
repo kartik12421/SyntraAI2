@@ -16,10 +16,15 @@ export const agent = async (req, res, next) => {
       return res.status(400).json({ message: "prompt missing" });
     }
 
+    const attachments = file
+      ? [{ name: file.originalname, size: file.size, type: file.mimetype }]
+      : [];
+
     await axios.post(`${process.env.CHAT_SERVICE_URL}/save-messages`, {
       conversationId,
       role: "user",
       content: prompt.trim(),
+      attachments,
     });
 
     const result = await graph.invoke({

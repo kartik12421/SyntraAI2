@@ -58,7 +58,8 @@ export const updateConversation = async (req, res) => {
 //messages
 export const saveMessage = async (req, res) => {
   try {
-    const { conversationId, role, content, images, artifacts } = req.body;
+    const { conversationId, role, content, images, artifacts, attachments } =
+      req.body;
     if (!conversationId) {
       return res.status(400).json({ message: "conversation id missing" });
     }
@@ -80,6 +81,7 @@ export const saveMessage = async (req, res) => {
       conversationId,
       content: content.trim(),
       role,
+      attachments,
       images,
       artifacts,
     });

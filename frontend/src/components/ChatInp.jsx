@@ -110,6 +110,8 @@ function ChatInp() {
       return;
     }
 
+    const fileToSend = selectedFile;
+
     setIsSending(true);
     setValue("");
 
@@ -134,11 +136,11 @@ function ChatInp() {
       }
 
       const formData = new FormData();
-      formData.append("prompt", value.trim());
+      formData.append("prompt", prompt);
       formData.append("conversationId", conversation?._id);
       formData.append("agent", selectedAgents);
-      if (selectedFile) {
-        formData.append("file", selectedFile);
+      if (fileToSend) {
+        formData.append("file", fileToSend);
       }
 
       optimisticMessageId = `temp-user-${Date.now()}`;
@@ -148,9 +150,22 @@ function ChatInp() {
           conversationId: conversation?._id,
           role: "user",
           content: prompt,
+          attachments: fileToSend
+            ? [
+                {
+                  name: fileToSend.name,
+                  size: fileToSend.size,
+                  type: fileToSend.type,
+                },
+              ]
+            : [],
           optimistic: true,
         }),
       );
+      // Attachment is now shown in the chat bubble, so clear it from the input.
+      if (fileToSend) {
+        setSelectedFile(null);
+      }
       dispatch(setIsGenerating(true));
 
       const data = await sendMessage(formData);
@@ -167,12 +182,14 @@ function ChatInp() {
       if (optimisticMessageId) {
         dispatch(removeMessage(optimisticMessageId));
       }
+      if (fileToSend) {
+        setSelectedFile(fileToSend);
+      }
       setValue(prompt);
       console.error("send message error:", error.message);
     } finally {
       setIsSending(false);
       dispatch(setIsGenerating(false));
-      setSelectedFile(null);
     }
   };
 

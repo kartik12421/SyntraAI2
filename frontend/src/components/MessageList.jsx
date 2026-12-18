@@ -66,6 +66,7 @@ function MessageList() {
                   role={msg?.role}
                   content={msg?.content}
                   images={msg?.images || []}
+                  attachments={msg?.attachments || []}
                 />
               </div>
             );

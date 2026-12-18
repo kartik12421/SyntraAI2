@@ -1,11 +1,24 @@
 import React, { useState } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { Check, Copy, Link } from "lucide-react";
+import { Check, Copy, FileText, Image as ImageIcon, Link } from "lucide-react";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { vscDarkPlus } from "react-syntax-highlighter/dist/cjs/styles/prism";
 
-function MessageBubble({ role, content, images }) {
+function formatFileSize(bytes) {
+  if (!bytes) {
+    return "";
+  }
+  if (bytes < 1024) {
+    return `${bytes} B`;
+  }
+  if (bytes < 1024 * 1024) {
+    return `${Math.ceil(bytes / 1024)} KB`;
+  }
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function MessageBubble({ role, content, images, attachments = [] }) {
   const [copyCode, setCopyCode] = useState("");
   const isUser = role == "user";
   const hasImages = !isUser && Array.isArray(images) && images.length > 0;
@@ -51,6 +64,42 @@ function MessageBubble({ role, content, images }) {
                 />
               </button>
             ))}
+          </div>
+        )}
+        {Array.isArray(attachments) && attachments.length > 0 && (
+          <div className="mt-3 mb-1 flex flex-wrap gap-2">
+            {attachments.map((attachment, index) => {
+              const isPdf = attachment?.type === "application/pdf";
+              const isImage = attachment?.type?.startsWith("image/");
+              return (
+                <div
+                  key={`${attachment?.name || "file"}-${index}`}
+                  className={`inline-flex max-w-full items-center gap-2 rounded-xl border px-2.5 py-2 ${
+                    isUser
+                      ? "border-white/20 bg-white/10"
+                      : "border-white/10 bg-white/5"
+                  }`}
+                >
+                  {isPdf ? (
+                    <FileText size={18} className="shrink-0 text-purple-300" />
+                  ) : isImage ? (
+                    <ImageIcon size={18} className="shrink-0 text-cyan-300" />
+                  ) : (
+                    <FileText size={18} className="shrink-0 text-slate-300" />
+                  )}
+                  <div className="min-w-0 text-left">
+                    <p className="max-w-[200px] truncate text-xs font-medium">
+                      {attachment?.name || "Attachment"}
+                    </p>
+                    {attachment?.size ? (
+                      <p className="text-[10px] opacity-70">
+                        {formatFileSize(attachment.size)}
+                      </p>
+                    ) : null}
+                  </div>
+                </div>
+              );
+            })}
           </div>
         )}
         {content ? (

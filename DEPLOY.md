@@ -10,7 +10,7 @@ This project used to run on AWS ECS (backend), ECR (images), S3 (frontend + gene
 | Chat file upload (PDF/image attachments) | Multer → local disk | **Multer memory storage** (processed in memory, no disk writes) |
 | Sessions / cache / rate limits | local Docker Redis | **Upstash Redis** free tier |
 | MongoDB | Atlas | Atlas (unchanged, free M0 works) |
-| Vector DB | Qdrant Cloud | Qdrant Cloud (unchanged, free tier works) |
+| Vector DB | Qdrant Cloud | **Pinecone** free tier (serverless index, auto-created) |
 | Auth | Firebase | Firebase (unchanged, free Spark plan works) |
 
 No AWS account, ECR, ECS, S3, CloudFront or AWS SDK is needed anymore. The `@aws-sdk/*` packages were removed from `backend/services/agent/package.json` and replaced with `cloudinary`.
@@ -37,7 +37,7 @@ No AWS account, ECR, ECS, S3, CloudFront or AWS SDK is needed anymore. The `@aws
 
 ## Before you start: rotate your secrets
 
-Your local `.env` files and `backend/services/auth/securityKey.json` contain live credentials (MongoDB, Groq/Google/OpenRouter/Tavily, Qdrant, Razorpay, Firebase, and the old AWS keys). If this code was ever pushed to GitHub or shared, rotate/regenerate every one of those keys and delete the old AWS access key. Never commit `.env` files or `securityKey.json`.
+Your local `.env` files and `backend/services/auth/securityKey.json` contain live credentials (MongoDB, Groq/Google/OpenRouter/Tavily, Pinecone, Razorpay, Firebase, and the old AWS keys). If this code was ever pushed to GitHub or shared, rotate/regenerate every one of those keys and delete the old AWS access key. Never commit `.env` files or `securityKey.json`.
 
 ---
 
@@ -80,8 +80,8 @@ Your local `.env` files and `backend/services/auth/securityKey.json` contain liv
    | `GOOGLE_API_KEY` | same as before |
    | `OPENROUTER_API_KEY` | same as before |
    | `TAVILY_API_KEY` | same as before |
-   | `QDRANT_URL` | same as before |
-   | `QDRANT_API_KEY` | same as before |
+   | `PINECONE_API_KEY` | Pinecone API key (from Pinecone dashboard → API keys) |
+   | `PINECONE_INDEX_NAME` | `syntraai-pdf-rag` (index is auto-created on first PDF chat if missing) |
    | `RAZORPAY_API_KEY` | same as before (use live keys when ready) |
    | `RAZORPAY_API_SECRET` | same as before |
 
